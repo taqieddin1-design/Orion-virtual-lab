@@ -1,0 +1,142 @@
+/* Orion Virtual Lab v2.0 - Custom Styles */
+
+/* Keyframe Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-glow {
+    0%, 100% { 
+        box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+    }
+    50% { 
+        box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+    }
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* Dashboard Card Hover Effects */
+.dash-card:hover {
+    border-color: rgba(96, 165, 250, 0.4);
+    box-shadow: 0 0 40px rgba(59, 130, 246, 0.15), inset 0 0 20px rgba(59, 130, 246, 0.05);
+    background: rgba(26, 26, 36, 0.95);
+}
+
+.dash-card:hover .dash-card-icon {
+    animation: pulse-glow 2s ease-in-out infinite, float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+/* Smooth transitions for experiment area */
+#experiment_container {
+    transition: opacity 0.3s ease;
+}
+
+/* Nav button icon subtle animation */
+.nav-btn:hover i {
+    transform: scale(1.15);
+    transition: transform 0.3s ease;
+}
+
+.nav-btn.active i {
+    filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.6));
+}
+
+/* Header gradient text shimmer */
+#logo_text {
+    background-size: 200% auto;
+    animation: shimmer 4s linear infinite;
+}
+
+/* Stat display pulse when updated */
+#stat_time {
+    transition: all 0.3s ease;
+}
+
+/* Glass panel subtle hover */
+.glass-panel {
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Custom select styling enhancement */
+.custom-select option {
+    background: #1e1e2d;
+    color: #e2e8f0;
+    padding: 8px;
+}
+
+/* Sidebar scrollbar */
+nav::-webkit-scrollbar {
+    width: 3px;
+}
+nav::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.2);
+    border-radius: 2px;
+}
+
+/* Controls panel responsiveness */
+@media (max-width: 768px) {
+    #controls_panel {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .control-group {
+        min-width: 100% !important;
+    }
+}
+
+/* Tooltip animation */
+#layer_info_popup {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Arabic Text Visibility and Vertical Clipping Fixes */
+.font-sans {
+    line-height: 1.7 !important; /* Global increase for Cairo font */
+}
+
+.text-glow {
+    text-shadow: 0 0 15px rgba(96, 165, 250, 0.4), 0 0 5px rgba(0, 0, 0, 0.8);
+}
+
+/* Category header animation */
+nav h3:hover span {
+    text-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+    color: #60a5fa;
+    transition: all 0.3s ease;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(15, 15, 20, 0.5);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.3);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(59, 130, 246, 0.5);
+}

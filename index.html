@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المختبر الافتراضي - Orion Virtual Lab</title>
+    <meta name="description" content="Orion Virtual Lab - Interactive science experiments for Physics, Chemistry, Earth Science and Electricity">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Outfit:wght@400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Outfit', 'sans-serif'],
+                        mono: ['Orbitron', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass-panel {
+                @apply bg-[#1a1a24]/90 dark:bg-[#1a1a24]/90 backdrop-blur-xl border border-white/10 dark:border-white/10 shadow-[0_4px_30px_rgba(0,0,0,0.5)];
+            }
+            
+            .nav-btn {
+                @apply w-full text-start px-4 py-3 rounded-md transition-all duration-300 flex items-center gap-3 font-semibold text-slate-400 hover:bg-[#252535] hover:text-[#60a5fa] border-r-2 border-transparent hover:border-[#60a5fa];
+            }
+            .nav-btn.active {
+                @apply bg-[#1e1e2d] text-[#60a5fa] border-r-2 border-[#3b82f6] font-bold shadow-[inset_-10px_0_20px_rgba(59,130,246,0.05)];
+            }
+
+            .lang-btn {
+                @apply flex-1 py-1.5 rounded-md font-bold text-sm transition-all text-slate-400 hover:text-white uppercase tracking-widest;
+            }
+            .lang-btn.active {
+                @apply bg-[#333345] text-white border-b-2 border-brand-500 shadow-md;
+            }
+
+            .btn-primary {
+                @apply px-6 py-2.5 rounded-md font-bold text-slate-200 bg-[#2b2b3a] hover:bg-[#343445] border border-[#444] hover:border-blue-500 shadow-md transition-all flex items-center gap-2 justify-center uppercase tracking-widest text-xs hover:text-blue-400;
+            }
+            .btn-danger {
+                @apply hover:border-rose-500 hover:text-rose-400;
+            }
+            .btn-warning {
+                @apply hover:border-amber-500 hover:text-amber-400;
+            }
+
+            .control-group {
+                @apply flex flex-col gap-2 min-w-[200px];
+            }
+            .control-group label {
+                @apply text-xs uppercase tracking-wider font-semibold text-slate-300 flex justify-between;
+            }
+            .custom-select {
+                @apply w-full bg-[#1e1e2d] border border-[#444] text-slate-200 text-sm rounded-md focus:ring-brand-500 focus:border-brand-500 block px-3 py-2 outline-none transition-colors font-sans;
+            }
+            
+            /* Custom Range Sliders Unreal Style */
+            input[type=range] {
+                @apply w-full h-[3px] bg-slate-800 rounded-none appearance-none cursor-pointer;
+            }
+            input[type=range]::-webkit-slider-thumb {
+                @apply appearance-none w-3 h-5 rounded-sm bg-brand-500 shadow-[0_0_10px_rgba(59,130,246,0.8)] transition-transform hover:scale-110;
+            }
+            input[type=range]::-moz-range-thumb {
+                @apply w-3 h-5 border-0 rounded-sm bg-brand-500 shadow-[0_0_10px_rgba(59,130,246,0.8)] transition-transform hover:scale-110;
+            }
+
+            /* Dashboard Cards */
+            .dash-card {
+                @apply glass-panel rounded-xl p-6 flex flex-col items-center gap-4 cursor-pointer transition-all duration-500 hover:scale-[1.03] hover:border-brand-500/40 hover:shadow-[0_0_40px_rgba(59,130,246,0.15)] group relative overflow-hidden;
+            }
+            .dash-card::before {
+                content: '';
+                @apply absolute inset-0 bg-gradient-to-b from-brand-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500;
+            }
+            .dash-card-icon {
+                @apply w-16 h-16 rounded-xl bg-[#1e1e2d] border border-white/5 flex items-center justify-center text-2xl transition-all duration-500 group-hover:shadow-[0_0_25px_rgba(59,130,246,0.3)] group-hover:border-brand-500/30 relative z-10;
+            }
+
+            /* Scrollbar */
+            ::-webkit-scrollbar { width: 4px; }
+            ::-webkit-scrollbar-track { background: transparent; }
+            ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+            ::-webkit-scrollbar-thumb:hover { background: #475569; }
+            .category-square {
+                @apply glass-panel rounded-2xl p-8 flex flex-col items-center justify-between cursor-pointer transition-all duration-700 relative overflow-hidden text-center aspect-square border-2 border-white/5;
+                background: linear-gradient(145deg, rgba(30, 30, 45, 0.7) 0%, rgba(20, 20, 30, 0.9) 100%);
+            }
+            .category-square:hover {
+                @apply scale-[1.05] shadow-[0_20px_50px_rgba(0,0,0,0.5)];
+                border-color: var(--accent-color);
+            }
+            .category-square .glow-portal {
+                @apply absolute -top-1/4 -right-1/4 w-full h-full rounded-full opacity-0 transition-opacity duration-700 pointer-events-none blur-[80px] z-0;
+                background: radial-gradient(circle, var(--accent-color) 0%, transparent 70%);
+            }
+            .category-square:hover .glow-portal {
+                @apply opacity-30;
+            }
+            .category-icon {
+                @apply text-5xl mb-4 transition-transform duration-700 relative z-10;
+            }
+            .category-square:hover .category-icon {
+                @apply -translate-y-2 scale-110;
+            }
+            .category-title {
+                @apply text-2xl font-black text-white mb-2 relative z-10 leading-tight tracking-wide;
+            }
+            .category-desc {
+                @apply text-sm text-slate-400 opacity-80 group-hover:opacity-100 transition-opacity relative z-10;
+            }
+            .launch-btn {
+                @apply absolute bottom-0 left-0 w-full py-4 bg-brand-500 text-white font-bold text-sm tracking-[0.2em] uppercase translate-y-full transition-transform duration-500 z-20 flex items-center justify-center gap-2;
+                background: linear-gradient(to right, var(--accent-color), #2563eb);
+            }
+            .category-square:hover .launch-btn {
+                @apply translate-y-0 shadow-[0_-10px_30px_rgba(0,0,0,0.3)];
+            }
+        }
+
+        /* Light Mode Overrides */
+        .light body {
+            @apply bg-[#f8fafc] text-slate-800;
+        }
+        .light .glass-panel {
+            @apply bg-white/70 border-slate-200 shadow-xl;
+        }
+        .light .nav-btn {
+            @apply text-slate-600 hover:bg-slate-200;
+        }
+        .light .nav-btn.active {
+            @apply bg-slate-200 text-brand-600 border-brand-600 shadow-none;
+        }
+        .light h1, .light h2, .light h3 {
+            @apply text-slate-900;
+        }
+        .light .category-square {
+            @apply bg-white border-slate-200 shadow-md;
+        }
+        .light .category-desc {
+            @apply text-slate-600;
+        }
+        .light .category-title {
+            @apply text-slate-900;
+        }
+        .light #logo_text {
+            @apply from-brand-600 to-blue-700 bg-clip-text text-transparent;
+        }
+        .light .text-glow {
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.1), 0 0 2px rgba(255, 255, 255, 1);
+        }
+    </style>
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Matter.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Three.js Post-Processing -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FilmShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/FilmPass.js"></script>
+</head>
+<body class="bg-[#0f0f13] text-slate-200 min-h-screen overflow-hidden font-sans selection:bg-brand-500/30">
+    <!-- Particle Canvas Background -->
+    <canvas id="particle_bg" class="fixed inset-0 z-[-3] pointer-events-none"></canvas>
+
+    <!-- Real Image Background with Adjusted Overlay for Contrast -->
+    <div class="fixed inset-0 z-[-2] bg-cover bg-center opacity-60 bg-no-repeat" style="background-image: url('assets/lab_bg.png'); filter: blur(3px);"></div>
+    <div class="fixed inset-0 z-[-1] bg-gradient-to-b from-[#f8fafc]/75 via-[#f1f5f9]/85 to-[#e2e8f0]/95 dark:from-[#151520]/75 dark:via-[#0f0f13]/85 dark:to-[#050508]/95 mix-blend-overlay"></div>
+    <div class="fixed inset-0 z-[-1] bg-white/40 dark:bg-[#050505]/60"></div>
+
+    <div id="layer_info_popup" class="hidden absolute z-[100] pointer-events-none p-5 w-80 glass-panel border-l-4 border-l-brand-500 text-white rounded-xl shadow-2xl transition-all duration-300">
+        <h4 id="popup_title" class="text-lg font-extrabold mb-2 text-brand-400 font-mono tracking-tight"></h4>
+        <div class="mb-3">
+            <span id="label_desc" class="text-[10px] uppercase tracking-widest text-slate-400 font-bold block mb-1">DESCRIPTION</span>
+            <p id="popup_desc" class="text-xs leading-relaxed text-slate-200"></p>
+        </div>
+        <div class="border-t border-white/10 pt-3">
+            <span id="label_imp" class="text-[10px] uppercase tracking-widest text-emerald-400 font-bold block mb-1">IMPORTANCE</span>
+            <p id="popup_imp" class="text-xs leading-relaxed text-emerald-100 italic"></p>
+        </div>
+    </div>
+
+    <div class="flex w-screen h-screen p-4 md:p-6 gap-6">
+        <!-- Sidebar Navigation -->
+        <aside class="glass-panel w-72 flex flex-col p-6 rounded-xl flex-shrink-0">
+            <div class="flex items-center gap-3 mb-6 justify-center">
+                <i class="fa-solid fa-atom text-brand-500 text-3xl animate-spin" style="animation-duration: 8s;"></i>
+                <h1 class="text-2xl font-extrabold bg-gradient-to-r from-[#60a5fa] to-[#818cf8] bg-clip-text text-transparent" id="logo_text">Orion Virtual Lab</h1>
+            </div>
+            
+            <div class="flex mb-6">
+                <div class="flex bg-slate-200 dark:bg-[#151520] border border-slate-300 dark:border-[#333] p-1 rounded-md flex-1 overflow-hidden shadow-inner gap-1">
+                    <button id="btn_lang_ar" class="lang-btn active">AR</button>
+                    <button id="btn_lang_en" class="lang-btn">EN</button>
+                    <div class="w-px bg-white/10 mx-1"></div>
+                    <button id="btn_theme_toggle" class="p-1 px-3 rounded-md text-slate-400 hover:text-brand-500 transition-colors">
+                        <i id="theme_icon" class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Home Button -->
+            <button class="nav-btn mb-4 active" data-exp="home" id="nav_home_btn">
+                <i class="fa-solid fa-house w-6 text-center"></i> <span data-i18n="nav_home">الرئيسية</span>
+            </button>
+
+            <div class="w-full h-px bg-white/5 mb-4"></div>
+            
+            <nav class="flex flex-col gap-4 flex-1 overflow-y-auto pr-2" style="scrollbar-width: thin;">
+                <!-- Physics Category -->
+                <div>
+                    <h3 class="cursor-pointer text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-2 flex justify-between items-center transition-colors hover:text-blue-500" onclick="toggleNavMenu('list_physics')">
+                        <span id="nav_physics">الفيزياء الكلاسيكية</span>
+                        <i class="fa-solid fa-chevron-down transition-transform duration-300" id="icon_list_physics"></i>
+                    </h3>
+                    <ul id="list_physics" class="flex flex-col gap-2 transition-all overflow-hidden" style="max-height: 500px;">
+                        <li><button class="nav-btn" data-exp="box" id="nav_box"><i class="fa-solid fa-cube w-6 text-center"></i> <span data-i18n="nav_box">تجربة الصندوق</span></button></li>
+                        <li><button class="nav-btn" data-exp="car" id="nav_car"><i class="fa-solid fa-car-side w-6 text-center"></i> <span data-i18n="nav_car">تجربة السيارة</span></button></li>
+                        <li><button class="nav-btn" data-exp="projectile" id="nav_proj"><i class="fa-solid fa-rocket w-6 text-center"></i> <span data-i18n="nav_proj">حركة المقذوفات</span></button></li>
+                    </ul>
+                </div>
+
+                <!-- Chemistry Category -->
+                <div>
+                    <h3 class="cursor-pointer text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-2 flex justify-between items-center transition-colors hover:text-emerald-500" onclick="toggleNavMenu('list_chem')">
+                        <span id="nav_chem_title">الكيمياء</span>
+                        <i class="fa-solid fa-chevron-down transition-transform duration-300" id="icon_list_chem"></i>
+                    </h3>
+                    <ul id="list_chem" class="flex flex-col gap-2 transition-all overflow-hidden" style="max-height: 500px;">
+                        <li><button class="nav-btn" data-exp="chemistry" id="nav_chem_btn"><i class="fa-solid fa-flask w-6 text-center"></i> <span data-i18n="nav_chemistry">التفاعلات الكيميائية</span></button></li>
+                        <li><button class="nav-btn" data-exp="redox" id="nav_redox_btn"><i class="fa-solid fa-battery-half w-6 text-center"></i> <span data-i18n="nav_redox">تأكسد واختزال</span></button></li>
+                    </ul>
+                </div>
+
+                <!-- Electricity Category -->
+                <div>
+                    <h3 class="cursor-pointer text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-2 flex justify-between items-center transition-colors hover:text-amber-500" onclick="toggleNavMenu('list_elec')">
+                        <span id="nav_elec_title">الكهرباء والدوائر</span>
+                        <i class="fa-solid fa-chevron-down transition-transform duration-300" id="icon_list_elec"></i>
+                    </h3>
+                    <ul id="list_elec" class="flex flex-col gap-2 transition-all overflow-hidden" style="max-height: 500px;">
+                        <li><button class="nav-btn" data-exp="circuits" id="nav_circ_btn"><i class="fa-solid fa-bolt w-6 text-center"></i> <span data-i18n="nav_circuits">الدوائر الكهربائية</span></button></li>
+                    </ul>
+                </div>
+
+                <!-- Earth Category -->
+                <div>
+                    <h3 id="nav_earth_title" class="cursor-pointer text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-2 flex justify-between items-center transition-colors hover:text-blue-500" onclick="toggleNavMenu('list_earth')">
+                        <span id="nav_earth">علوم الأرض</span>
+                        <i class="fa-solid fa-chevron-down transition-transform duration-300" id="icon_list_earth"></i>
+                    </h3>
+                    <ul id="list_earth" class="flex flex-col gap-2 transition-all overflow-hidden" style="max-height: 500px;">
+                        <li><button class="nav-btn" data-exp="plates" id="nav_plates"><i class="fa-solid fa-layer-group w-6 text-center"></i> <span data-i18n="nav_plates">حركة الصفائح</span></button></li>
+                        <li><button class="nav-btn" data-exp="atmosphere" id="nav_atmos"><i class="fa-solid fa-cloud-sun w-6 text-center"></i> <span data-i18n="nav_atmos">الغلاف الجوي والأوزون</span></button></li>
+                        <li><button class="nav-btn" data-exp="salinity" id="nav_salinity"><i class="fa-solid fa-water w-6 text-center"></i> <span data-i18n="nav_salinity">كثافة الماء المالح</span></button></li>
+                    </ul>
+                </div>
+
+                <!-- Space Category -->
+                <div>
+                    <h3 class="cursor-pointer text-sm font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-3 px-2 flex justify-between items-center transition-colors hover:text-purple-500" onclick="toggleNavMenu('list_space')">
+                        <span id="nav_space_title">علوم الفضاء والفلك</span>
+                        <i class="fa-solid fa-chevron-down transition-transform duration-300" id="icon_list_space"></i>
+                    </h3>
+                    <ul id="list_space" class="flex flex-col gap-2 transition-all overflow-hidden" style="max-height: 500px;">
+                        <li><button class="nav-btn" data-exp="moon" id="nav_moon_btn"><i class="fa-solid fa-moon w-6 text-center"></i> <span data-i18n="nav_moon">القمر ثلاثي الأبعاد</span></button></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Footer -->
+            <div class="mt-4 pt-4 border-t border-white/5 text-center">
+                <p class="text-[10px] text-slate-600 font-mono tracking-widest">ORION v2.0 — VIRTUAL LAB</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col gap-6 min-w-0 transition-colors duration-500">
+            <header class="glass-panel px-8 py-5 rounded-xl flex justify-between items-center transition-colors duration-500">
+                <h2 id="current_exp_title" class="text-xl font-bold text-slate-100 flex items-center gap-3 uppercase tracking-wider">
+                    <i class="fa-solid fa-microscope text-brand-400 drop-shadow-[0_0_8px_rgba(96,165,250,0.6)]"></i>
+                    <span>مختبر أوريون الافتراضي</span>
+                </h2>
+                <div class="stats">
+                    <span id="stat_time" class="font-mono text-lg font-bold bg-[#1e1e2d] text-emerald-400 px-5 py-2 rounded-md border border-emerald-500/50 shadow-[inset_0_0_10px_rgba(16,185,129,0.15)] flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line"></i> القراءة: 0
+                    </span>
+                </div>
+            </header>
+
+            <!-- Experiment Area -->
+            <div id="experiment_container" class="flex-1 overflow-hidden rounded-xl bg-slate-50 dark:bg-[#09090b]/90 shadow-[inset_0_0_30px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_50px_rgba(0,0,0,0.8)] relative border border-slate-300 dark:border-slate-700/60">
+                <!-- Dashboard or Canvas will be inserted here -->
+            </div>
+            
+            <!-- Dynamic Controls -->
+            <div id="controls_panel" class="glass-panel rounded-xl p-6 flex gap-6 justify-center flex-wrap items-end h-auto min-h-[90px] border-t-4 border-t-brand-600 dark:border-t-brand-500">
+                <!-- Controls will be populated by active experiment -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="locales.js?v=2"></script>
+    <script src="experiments/box.js?v=2"></script>
+    <script src="experiments/car.js?v=2"></script>
+    <script src="experiments/projectile.js?v=2"></script>
+    <script src="experiments/plates.js?v=2"></script>
+    <script src="experiments/atmosphere.js?v=3"></script>
+    <script src="experiments/salinity.js?v=1"></script>
+    <script src="experiments/chemistry.js?v=2"></script>
+    <script src="experiments/redox.js?v=1"></script>
+    <script src="experiments/circuits.js?v=2"></script>
+    <script src="experiments/moon.js?v=1"></script>
+    <script src="main.js?v=2"></script>
+</body>
+</html>
